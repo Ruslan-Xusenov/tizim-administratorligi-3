@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tizim Administratorligi - 3-Qism</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        
+        /* Terminal Styles */
+        .terminal {
+            background-color: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            border-radius: 8px;
+            height: 300px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            white-space: pre-wrap;
+        }
+        .terminal-input-line {
+            display: flex;
+            align-items: center;
+        }
+        .terminal-prompt {
+            color: #a855f7; /* Purple prompt for Part 3 */
+            margin-right: 10px;
+        }
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: inherit;
+            font-size: inherit;
+            flex-grow: 1;
+            outline: none;
+        }
+        
+        .terminal::-webkit-scrollbar {
+            width: 8px;
+        }
+        .terminal::-webkit-scrollbar-track {
+            background: #1e1e1e; 
+        }
+        .terminal::-webkit-scrollbar-thumb {
+            background: #555; 
+            border-radius: 4px;
+        }
+        
+        .nav-item.active {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border-left: 4px solid #8b5cf6; /* Indigo/Purple accent for part 3 */
+        }
+        
+        .section-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .section-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-gray-800">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-white border-r shadow-md flex flex-col hidden md:flex h-full">
+        <div class="p-6 border-b flex items-center space-x-3">
+            <div class="bg-purple-600 text-white p-2 rounded-lg">
+                <i class="fas fa-microchip text-xl"></i>
+            </div>
+            <h1 class="text-xl font-bold text-gray-800">SysAdmin: Bosqich 3</h1>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li>
+                    <button onclick="switchSection('lesson1')" id="nav-lesson1" class="nav-item active w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition flex items-center">
+                        <i class="fas fa-database w-6 text-center text-blue-500 mr-2"></i> Dars 1: Zaxiralash
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchSection('lesson2')" id="nav-lesson2" class="nav-item w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition flex items-center">
+                        <i class="fab fa-docker w-6 text-center text-blue-600 mr-2"></i> Dars 2: Docker
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchSection('lesson3')" id="nav-lesson3" class="nav-item w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition flex items-center">
+                        <i class="fas fa-robot w-6 text-center text-green-500 mr-2"></i> Dars 3: Avtomatlashtirish
+                    </button>
+                </li>
+                <li class="my-2 border-t"></li>
+                <li>
+                    <button onclick="switchSection('tests')" id="nav-tests" class="nav-item w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition flex items-center">
+                        <i class="fas fa-tasks w-6 text-center text-purple-500 mr-2"></i> Bilimni sinash
+                    </button>
+                </li>
+                <li>
+                    <button onclick="switchSection('practical')" id="nav-practical" class="nav-item w-full text-left px-6 py-3 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition flex items-center">
+                        <i class="fas fa-terminal w-6 text-center text-gray-800 mr-2"></i> Amaliy terminal
+                    </button>
+                </li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t text-xs text-gray-400 text-center">
+            &copy; 2026 IT Ta'lim
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 w-full bg-white shadow z-10 flex justify-between items-center p-4">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-microchip text-purple-600 text-xl"></i>
+            <h1 class="text-lg font-bold">Bosqich 3</h1>
+        </div>
+        <select id="mobile-nav" onchange="switchSection(this.value)" class="bg-gray-100 border border-gray-300 text-gray-900 text-sm rounded-lg p-2">
+            <option value="lesson1">1: Zaxiralash (Backup)</option>
+            <option value="lesson2">2: Docker & Konteynerlar</option>
+            <option value="lesson3">3: Avtomatlashtirish</option>
+            <option value="tests">Testlar</option>
+            <option value="practical">Terminal</option>
+        </select>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-6 md:p-12 mt-16 md:mt-0 bg-gray-50">
+        
+        <!-- MODULE 1: Zaxiralash -->
+        <section id="lesson1" class="section-content active max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-sm p-8 border border-gray-100">
+                <div class="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold mb-4">1-Modul</div>
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">Ma'lumotlarni Zaxiralash (Backup) va Cron</h2>
+                
+                <div class="prose max-w-none text-gray-600 space-y-4 text-lg">
+                    <p>Hech bir server qulamasligiga yoki ma'lumotlar yo'qolmasligiga kafolat yo'q. Shuning uchun, eng muhim qoida — <strong>ma'lumotlarni muntazam zaxiralash (backup)</strong> qoidasidir.</p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mt-6 mb-3">Arxivlash va Sinxronlash:</h3>
+                    
+                    <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 mb-4">
+                        <h4 class="font-bold text-gray-800 flex items-center mb-2"><i class="fas fa-file-archive text-yellow-600 mr-2"></i> Tar (Tape Archive)</h4>
+                        <p class="text-sm">Papkalarni bitta faylga siqish uchun ishlatiladi (xuddi Windows dagi .zip yoki .rar kabi).</p>
+                        <code class="block bg-gray-800 text-green-400 p-3 rounded text-sm mt-2 font-mono">
+                            # /var/www papkasini arxivlash<br>
+                            tar -czvf vebsayt_zaxira.tar.gz /var/www
+                        </code>
+                    </div>
+
+                    <div class="bg-gray-50 p-5 rounded-lg border border-gray-200 mb-4">
+                        <h4 class="font-bold text-gray-800 flex items-center mb-2"><i class="fas fa-sync-alt text-blue-500 mr-2"></i> Rsync</h4>
+                        <p class="text-sm">Ikki joy o'rtasida ma'lumotlarni nusxalash va sinxronlash uchun kuchli vosita. U faqat o'zgargan fayllarni nusxalaydi, bu esa vaqtni tejaydi.</p>
+                        <code class="block bg-gray-800 text-green-400 p-3 rounded text-sm mt-2 font-mono">
+                            rsync -av /asosiy_papka /zaxira_papka
+                        </code>
+                    </div>
+
+                    <h3 class="text-xl font-semibold text-gray-800 mt-6 mb-3">Cron — Vazifalarni Rejalashtirish:</h3>
+                    <p>Zaxiralash har kuni o'z-o'zidan bajarilishi kerak. Buning uchun Linuxda <strong>Cron</strong> tizimi mavjud.</p>
+                    <div class="bg-purple-50 p-4 border-l-4 border-purple-500 rounded text-sm">
+                        <p>Buyruq: <code>crontab -e</code> (Yangi cron vazifa qo'shish uchun).</p>
+                        <p class="mt-2 text-purple-800 font-mono">0 2 * * * /backup_script.sh</p>
+                        <p class="text-xs mt-1 text-gray-500">Yuqoridagi kod har kuni tungi soat 02:00 da <code>backup_script.sh</code> faylini ishga tushiradi.</p>
+                    </div>
+                </div>
+
+                <hr class="my-8 border-gray-200">
+
+                <!-- Questions -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800"><i class="far fa-question-circle text-blue-500 mr-2"></i> Savollar</h3>
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <p class="font-medium text-gray-800 mb-2">1. Rsync ning oddiy <code>cp</code> (nusxalash) buyrug'idan qanday afzalligi bor?</p>
+                            <button onclick="toggleAnswer('ans1')" class="text-sm text-purple-600 hover:underline">Javobni ko'rish / yashirish</button>
+                            <p id="ans1" class="hidden mt-2 text-gray-600 text-sm border-t pt-2">Javob: Rsync faqat yangi yoki o'zgartirilgan fayllarni nusxalaydi. Katta hajmdagi ma'lumotlarni takroran nusxalashda juda tez ishlaydi, shuningdek tarmok orqali boshqa serverga nusxalash xususiyatiga ham ega.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 text-right">
+                    <button onclick="switchSection('lesson2')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Keyingi dars <i class="fas fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: Docker -->
+        <section id="lesson2" class="section-content max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-sm p-8 border border-gray-100">
+                <div class="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold mb-4">2-Modul</div>
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">Docker va Konteynerlashtirish</h2>
+                
+                <div class="prose max-w-none text-gray-600 space-y-4 text-lg">
+                    <p>Zamonaviy infratuzilmada dasturlar <strong>Konteynerlar (Containers)</strong> ichida ishga tushiriladi. Bu yo'nalishdagi eng mashhur vosita — <strong>Docker</strong>.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                        <div class="border border-gray-200 p-5 rounded-lg shadow-sm">
+                            <h4 class="font-bold text-gray-800 mb-2 text-xl text-indigo-600"><i class="fas fa-server mr-2"></i> Virtual Mashina (VM)</h4>
+                            <p class="text-sm">Har bir ilova uchun alohida to'liq Operatsion Tizim (OS) o'rnatiladi. Ular ko'p joy egallaydi va sekinroq yonadi (masalan, VMware, VirtualBox).</p>
+                        </div>
+                        <div class="border border-blue-200 p-5 rounded-lg shadow-sm bg-blue-50">
+                            <h4 class="font-bold text-gray-800 mb-2 text-xl text-blue-600"><i class="fab fa-docker mr-2"></i> Konteyner (Docker)</h4>
+                            <p class="text-sm">Konteynerlar asosiy tizimning yadrosidan foydalanadi (OS ni qayta o'rnatmaydi). Ular juda yengil, tezkor va "mening kompyuterimda ishlayotgandi" degan muammoni hal qiladi.</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold text-gray-800 mt-8 mb-3">Eng kerakli Docker buyruqlari:</h3>
+                    <ul class="list-disc pl-6 space-y-2 font-mono text-sm bg-gray-100 p-4 rounded text-gray-800">
+                        <li>docker ps <span class="text-gray-500 font-sans">- Ishlab turgan konteynerlarni ro'yxatini ko'rish.</span></li>
+                        <li>docker images <span class="text-gray-500 font-sans">- Yuklab olingan obrazlar (image) ro'yxati.</span></li>
+                        <li>docker run -d -p 80:80 nginx <span class="text-gray-500 font-sans">- Nginx veb serverini konteyner ichida fonda (-d) ishga tushirish.</span></li>
+                        <li>docker stop [id] <span class="text-gray-500 font-sans">- Konteynerni to'xtatish.</span></li>
+                    </ul>
+                </div>
+
+                <hr class="my-8 border-gray-200">
+
+                <!-- Questions -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-4 text-gray-800"><i class="far fa-question-circle text-blue-500 mr-2"></i> Savollar</h3>
+                    <div class="space-y-4">
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <p class="font-medium text-gray-800 mb-2">1. Nega dasturchilar va adminlar Docker'ni yaxshi ko'rishadi?</p>
+                            <button onclick="toggleAnswer('ans2')" class="text-sm text-purple-600 hover:underline">Javobni ko'rish / yashirish</button>
+                            <p id="ans2" class="hidden mt-2 text-gray-600 text-sm border-t pt-2">Javob: Chunki Docker muhitni standartlashtiradi. Dasturchining kompyuterida ishlagan kod, serverda ham xuddi shunday ishlaydi, sababi dastur barcha kerakli kutubxonalari bilan bitta "quti"ga (konteynerga) solingan bo'ladi.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-between">
+                    <button onclick="switchSection('lesson1')" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition"><i class="fas fa-arrow-left mr-2"></i> Oldingi</button>
+                    <button onclick="switchSection('lesson3')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Keyingi dars <i class="fas fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: Avtomatlashtirish -->
+        <section id="lesson3" class="section-content max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-sm p-8 border border-gray-100">
+                <div class="inline-block px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold mb-4">3-Modul</div>
+                <h2 class="text-3xl font-bold mb-6 text-gray-800">Avtomatlashtirish (Bash Script)</h2>
+                
+                <div class="prose max-w-none text-gray-600 space-y-4 text-lg">
+                    <p>Yaxshi SysAdmin har kuni bir xil narsani takrorlamaydi, u buni avtomatlashtirib qo'yadi. Linuxda avtomatlashtirish uchun ko'pincha <strong>Bash Script</strong> ishlatiladi.</p>
+                    
+                    <h3 class="text-xl font-semibold text-gray-800 mt-6 mb-3">Oddiy skript qanday yoziladi?</h3>
+                    <p>Skript — bu shunchaki terminal buyruqlarining matnli faylga yozilgan to'plami. Skript fayli doim maxsus qatordan boshlanishi kerak: <code>#!/bin/bash</code></p>
+                    
+                    <div class="bg-gray-800 text-white p-5 rounded-lg shadow-sm font-mono text-sm mt-4">
+                        <span class="text-gray-400"># backup.sh fayli ichidagi kod:</span><br>
+                        <span class="text-green-400">#!/bin/bash</span><br><br>
+                        <span class="text-blue-300">echo</span> <span class="text-yellow-300">"Zaxiralash boshlandi..."</span><br>
+                        tar -czvf /backup/sayt_zaxira_$(<span class="text-blue-300">date</span> +%F).tar.gz /var/www/html<br>
+                        <span class="text-blue-300">echo</span> <span class="text-yellow-300">"Zaxiralash muvaffaqiyatli tugadi!"</span>
+                    </div>
+
+                    <p class="mt-4">Faylni yaratgandan so'ng, unga ishlash huquqini (execute permission) berish kerak:<br>
+                    <code class="bg-gray-200 px-2 py-1 rounded text-gray-800">chmod +x backup.sh</code><br>
+                    Keyin uni ishga tushirish mumkin: <code>./backup.sh</code>
+                    </p>
+
+                    <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded mt-6">
+                        <h4 class="font-bold text-green-800 flex items-center">Eslatma: Ansible haqida</h4>
+                        <p class="text-green-700 text-sm mt-1">Agar sizda 1 ta emas, 100 ta server bo'lsa-chi? Unda skriptlar o'rniga zamonaviy avtomatlashtirish vositasi hisoblangan <strong>Ansible</strong> yoki <strong>Terraform</strong> kabi texnologiyalar ishlatiladi.</p>
+                    </div>
+                </div>
+
+                <hr class="my-8 border-gray-200">
+
+                <div class="mt-8 flex justify-between">
+                    <button onclick="switchSection('lesson2')" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition"><i class="fas fa-arrow-left mr-2"></i> Oldingi</button>
+                    <button onclick="switchSection('tests')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Testlarga o'tish <i class="fas fa-tasks ml-2"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ SECTION -->
+        <section id="tests" class="section-content max-w-3xl mx-auto">
+            <div class="bg-white rounded-xl shadow-sm p-8 border border-gray-100">
+                <h2 class="text-3xl font-bold mb-2 text-gray-800 text-center"><i class="fas fa-clipboard-check text-purple-500 mr-2"></i> 3-Qism: Bilimni sinash</h2>
+                <p class="text-center text-gray-500 mb-8">Zaxiralash, Docker va Bash bo'yicha bilimlaringizni tekshirib ko'ring.</p>
+                
+                <div id="quiz-container" class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <div class="flex justify-between items-center mb-4 text-sm font-semibold text-gray-500">
+                        <span id="question-counter">Savol: 1/5</span>
+                        <span id="score-display">Natija: 0</span>
+                    </div>
+                    
+                    <h3 id="question-text" class="text-xl font-bold text-gray-800 mb-6">Savol bu yerda bo'ladi?</h3>
+                    
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <div id="quiz-feedback" class="mt-4 p-3 rounded hidden font-medium"></div>
+
+                    <div class="mt-6 text-right">
+                        <button id="next-btn" onclick="nextQuestion()" class="hidden bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Keyingi savol</button>
+                    </div>
+                </div>
+
+                <!-- Result screen -->
+                <div id="result-container" class="hidden text-center bg-gray-50 p-8 rounded-lg border border-gray-200">
+                    <div class="text-6xl text-purple-500 mb-4"><i class="fas fa-crown"></i></div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Ajoyib natija!</h3>
+                    <p class="text-xl text-gray-600 mb-6">Sizning natijangiz: <span id="final-score" class="font-bold text-purple-600">0</span> / 5</p>
+                    <button onclick="restartQuiz()" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-300 transition mr-2"><i class="fas fa-redo mr-2"></i> Qayta ishlash</button>
+                    <button onclick="switchSection('practical')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Amaliyotga o'tish <i class="fas fa-terminal ml-2"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRACTICAL SECTION (TERMINAL) -->
+        <section id="practical" class="section-content max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl shadow-sm p-8 border border-gray-100">
+                <h2 class="text-3xl font-bold mb-6 text-gray-800"><i class="fas fa-terminal text-gray-800 mr-2"></i> Amaliy mashg'ulot (3-Bosqich)</h2>
+                
+                <p class="text-gray-600 mb-6 text-lg">Bu qismda siz Docker, arxivlash va bash skriptlarini simulyatsiya qilasiz.</p>
+
+                <div class="bg-purple-50 border border-purple-200 p-4 rounded-lg mb-6">
+                    <h4 class="font-bold text-purple-800 mb-2">Vazifalar ro'yxati:</h4>
+                    <ol class="list-decimal pl-5 text-purple-900 space-y-2 text-sm">
+                        <li>Fayllarni arxivlang: <code class="bg-white px-1 rounded">tar -czvf backup.tar.gz data/</code></li>
+                        <li>Rejalashtirilgan cron vazifalarini ko'ring: <code class="bg-white px-1 rounded">crontab -l</code></li>
+                        <li>Ishlab turgan Docker konteynerlarini tekshiring: <code class="bg-white px-1 rounded">docker ps</code></li>
+                        <li>Tayyor bash skriptni ishga tushiring: <code class="bg-white px-1 rounded">bash ./deploy.sh</code></li>
+                        <li>Terminalni tozalang: <code class="bg-white px-1 rounded">clear</code></li>
+                    </ol>
+                </div>
+
+                <!-- Terminal Emulator -->
+                <div class="terminal" id="terminal-window" onclick="document.getElementById('cmd-input').focus()">
+                    <div id="terminal-output">
+                        <div>[!] SysAdmin Pro - Automation & Container Shell</div>
+                        <div>Type 'help' to see available commands.</div>
+                        <br>
+                    </div>
+                    <div class="terminal-input-line">
+                        <span class="terminal-prompt">admin@docker-node:~$</span>
+                        <input type="text" id="cmd-input" class="terminal-input" autocomplete="off" spellcheck="false" autofocus>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-between">
+                    <button onclick="switchSection('tests')" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition"><i class="fas fa-arrow-left mr-2"></i> Testlarga qaytish</button>
+                    <button onclick="switchSection('lesson1')" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition"><i class="fas fa-home mr-2"></i> Boshiga qaytish</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- NAVIGATION LOGIC ---
+        function switchSection(sectionId) {
+            document.querySelectorAll('.section-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            const navBtn = document.getElementById('nav-' + sectionId);
+            if(navBtn) navBtn.classList.add('active');
+
+            const mobileNav = document.getElementById('mobile-nav');
+            if(mobileNav) mobileNav.value = sectionId;
+
+            if(sectionId === 'practical') {
+                setTimeout(() => document.getElementById('cmd-input').focus(), 100);
+            }
+        }
+
+        function toggleAnswer(id) {
+            const el = document.getElementById(id);
+            if(el.classList.contains('hidden')) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+        }
+
+        // --- QUIZ LOGIC ---
+        const quizData = [
+            {
+                question: "Qaysi buyruq papkalarni arxivlash (bitta faylga siqish) uchun ishlatiladi?",
+                options: ["zip-all", "tar", "archive", "compress"],
+                correct: 1
+            },
+            {
+                question: "Linuxda vazifalarni ma'lum vaqtlarda avtomatik bajarish uchun nima ishlatiladi?",
+                options: ["Automator", "Cron (crontab)", "Systemd", "Timer"],
+                correct: 1
+            },
+            {
+                question: "Docker qanday texnologiya hisoblanadi?",
+                options: [
+                    "Konteynerlashtirish platformasi",
+                    "Antivirus dasturi",
+                    "Ma'lumotlar bazasi",
+                    "Faqat rasmlarni saqlash xizmati"
+                ],
+                correct: 0
+            },
+            {
+                question: "Bash script fayli qaysi qatordan boshlanishi shart?",
+                options: ["// Start script", "<script>", "#!/bin/bash", "run: bash"],
+                correct: 2
+            },
+            {
+                question: "Ikki papka o'rtasida ma'lumotlarni tez va faqat o'zgarganlarini sinxronlash buyrug'i qaysi?",
+                options: ["cp", "rsync", "mv", "sync_folders"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuiz() {
+            const q = quizData[currentQuestion];
+            document.getElementById('question-counter').innerText = `Savol: ${currentQuestion + 1}/${quizData.length}`;
+            document.getElementById('score-display').innerText = `Natija: ${score}`;
+            document.getElementById('question-text').innerText = q.question;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-lg border border-gray-300 hover:bg-purple-50 hover:border-purple-300 transition duration-200 text-gray-700 bg-white';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            answered = false;
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            if(answered) return;
+            answered = true;
+
+            const correctIndex = quizData[currentQuestion].correct;
+            const buttons = document.getElementById('options-container').children;
+            const feedback = document.getElementById('quiz-feedback');
+
+            if(selectedIndex === correctIndex) {
+                btnElement.classList.replace('border-gray-300', 'border-green-500');
+                btnElement.classList.replace('hover:bg-purple-50', 'bg-green-100');
+                btnElement.classList.add('text-green-800');
+                feedback.innerHTML = '<i class="fas fa-check-circle"></i> To\'g\'ri javob!';
+                feedback.className = 'mt-4 p-3 rounded bg-green-100 text-green-700 block';
+                score++;
+            } else {
+                btnElement.classList.replace('border-gray-300', 'border-red-500');
+                btnElement.classList.replace('hover:bg-purple-50', 'bg-red-100');
+                btnElement.classList.add('text-red-800');
+                feedback.innerHTML = '<i class="fas fa-times-circle"></i> Noto\'g\'ri javob.';
+                feedback.className = 'mt-4 p-3 rounded bg-red-100 text-red-700 block';
+                
+                buttons[correctIndex].classList.replace('border-gray-300', 'border-green-500');
+                buttons[correctIndex].classList.add('bg-green-50');
+            }
+
+            document.getElementById('score-display').innerText = `Natija: ${score}`;
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if(currentQuestion < quizData.length) loadQuiz();
+            else showResults();
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-container').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('quiz-container').classList.remove('hidden');
+            document.getElementById('result-container').classList.add('hidden');
+            loadQuiz();
+        }
+
+        loadQuiz();
+
+
+        // --- TERMINAL EMULATOR LOGIC (PART 3) ---
+        const cmdInput = document.getElementById('cmd-input');
+        const terminalOutput = document.getElementById('terminal-output');
+        const terminalWindow = document.getElementById('terminal-window');
+
+        cmdInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const command = this.value.trim();
+                if (command !== '') {
+                    printLine(`admin@docker-node:~$ ${command}`, '#fff');
+                    processCommand(command);
+                } else {
+                    printLine(`admin@docker-node:~$`, '#fff');
+                }
+                this.value = '';
+                terminalWindow.scrollTop = terminalWindow.scrollHeight;
+            }
+        });
+
+        function printLine(text, color = '#00ff00', isHTML = false) {
+            const div = document.createElement('div');
+            div.style.color = color;
+            if(isHTML) {
+                div.innerHTML = text;
+            } else {
+                div.textContent = text;
+            }
+            terminalOutput.appendChild(div);
+        }
+
+        function processCommand(cmd) {
+            const args = cmd.split(' ').filter(Boolean);
+            const mainCmd = args[0].toLowerCase();
+
+            switch(mainCmd) {
+                case 'help':
+                    printLine('Mavjud buyruqlar: tar, crontab, docker, bash, clear');
+                    break;
+                case 'clear':
+                    terminalOutput.innerHTML = '';
+                    break;
+                case 'tar':
+                    if(args[1] === '-czvf') {
+                        printLine('data/');
+                        printLine('data/index.html');
+                        printLine('data/style.css');
+                        printLine('data/app.js');
+                        printLine('Arxivlash tugallandi: backup.tar.gz yaratildi.', '#00ff00');
+                    } else {
+                        printLine('Usage: tar -czvf <archive_name.tar.gz> <folder>', '#fff');
+                    }
+                    break;
+                case 'crontab':
+                    if(args[1] === '-l') {
+                        printLine('# Edit this file to introduce tasks to be run by cron.');
+                        printLine('# m h  dom mon dow   command', '#555');
+                        printLine('0 2 * * * /home/admin/backup.sh', '#fff');
+                        printLine('*/15 * * * * root systemctl restart nginx', '#fff');
+                    } else {
+                        printLine('try: crontab -l');
+                    }
+                    break;
+                case 'docker':
+                    if(args[1] === 'ps') {
+                        printLine('CONTAINER ID   IMAGE         COMMAND                  CREATED          STATUS          PORTS                  NAMES', '#fff');
+                        printLine('a1b2c3d4e5f6   nginx:latest  "/docker-entrypoint.…"   2 hours ago      Up 2 hours      0.0.0.0:80->80/tcp     web-server');
+                        printLine('9f8e7d6c5b4a   mysql:8.0     "docker-entrypoint.s…"   5 days ago       Up 5 days       3306/tcp               db-main');
+                    } else {
+                        printLine('Hint: try "docker ps"', '#ffff00');
+                    }
+                    break;
+                case 'bash':
+                    if(args[1] === './deploy.sh' || args[1] === 'deploy.sh') {
+                        printLine('[*] Deploy script started...', '#00bfff');
+                        setTimeout(() => printLine('Pulling latest code from git...', '#fff'), 600);
+                        setTimeout(() => printLine('Restarting Docker containers...', '#fff'), 1200);
+                        setTimeout(() => printLine('Checking health status... OK', '#00ff00'), 2000);
+                        setTimeout(() => {
+                            printLine('[+] Deployment finished successfully!', '#00ff00');
+                            terminalWindow.scrollTop = terminalWindow.scrollHeight;
+                        }, 2500);
+                    } else {
+                        printLine('bash: ./deploy.sh: No such file or directory. Try: bash ./deploy.sh', 'red');
+                    }
+                    break;
+                default:
+                    printLine(`${mainCmd}: command not found`, 'red');
+            }
+        }
+    </script>
+</body>
+</html>
